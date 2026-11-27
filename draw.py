@@ -214,7 +214,6 @@ def main():
     fw = d.textlength(footer, font=foot_f)
     assert fw <= W - 2 * margin, "footer too wide"
     d.text(((W - fw) / 2, 736), footer, font=foot_f, fill=MUTED)
-    d.text(((W - fw) / 2, 736), footer, font=foot_f, fill=MUTED)
     rule_f = font(BOLD, 12)
     credit = "SUMMARY OF 27 NOVEMBER 2026 WORLD NEWS"
     cw = d.textlength(credit, font=rule_f)

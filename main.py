@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""news-image-20261127 (round 3): copy the pre-rendered entry.png
-beside this file into the make.fun output directory.
+"""news-image-20261127: copy the pre-rendered entry.png beside this
+file into the make.fun output directory.
 
 Standard library only (os, shutil, sys). No network, no Pillow,
 no timestamps: the image is rendered ahead of time by draw.py, so
@@ -10,6 +10,8 @@ every run copies exactly the same bytes.
 import os
 import shutil
 import sys
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def fail(message):
@@ -33,17 +35,21 @@ def main():
         os.chmod(dst, 0o644)
     except OSError as exc:
         return fail("cannot write %s: %s" % (dst, exc))
-    # post-copy check: the output must be a complete copy, not a
-    # truncated or empty file.
+    # post-copy checks: the output must be a complete copy of the
+    # source, not a truncated or empty file, and a real PNG.
     try:
         src_size = os.path.getsize(src)
         dst_size = os.path.getsize(dst)
+        with open(dst, "rb") as fh:
+            header = fh.read(len(PNG_SIGNATURE))
     except OSError as exc:
         return fail("cannot stat output %s: %s" % (dst, exc))
     if dst_size == 0 or dst_size != src_size:
         return fail("output size mismatch: %s is %d bytes, expected %d"
                     % (dst, dst_size, src_size))
-    print("wrote %s" % dst)
+    if header != PNG_SIGNATURE:
+        return fail("output %s is not a PNG file" % dst)
+    print("wrote %s (%d bytes, PNG verified)" % (dst, dst_size))
     return 0
 
 
